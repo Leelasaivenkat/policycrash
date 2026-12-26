@@ -25,6 +25,8 @@ vm.createContext(ctx);
 if(standalone){const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,2);vm.runInContext(scripts[0][1],ctx);ctx.window.PolicyCrash=ctx.PolicyCrash;vm.runInContext(scripts[1][1],ctx);}else vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8'),ctx);
 (async()=>{
  assert.equal(ids.cases.textContent,'1,000');assert.equal(ids.flagged.textContent,'990');assert.equal(ids.shiftGap.textContent,'427');assert.equal(ids.issues.children.length,6);assert.equal(ids.repairs.children.length,5);assert.match(ids.trace.allText,/Pay trace/);
+ assert.match(ids.shiftMeta.textContent,/393 pay.*34 equal-pay/);
+ ids.showExample.click();assert.match(ids.pageCount.textContent,/2 matches/);assert.match(ids.trace.allText,/PC-0057/);assert.match(ids.trace.allText,/Equal modeled pay does not imply equal leave approval/);assert.match(ids.trace.allText,/₹0.00; approved leave gap: 16h/);ids.reset.click();
  ids.download.click();ids.downloadReport.click();assert.deepEqual(downloads,['policycrash-evidence.csv','policycrash-report.json']);
  ids.filter.value='overtime_gap';await ids.filter.fire('change');assert.match(ids.pageCount.textContent,/436 matches/);
  ids.next.click();assert.match(ids.pageCount.textContent,/Page 2\//);

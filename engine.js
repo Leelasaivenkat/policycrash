@@ -27,7 +27,7 @@
   const LABELS = Object.freeze({
     earned_leave_gap:'Earned leave gap', approved_leave_deducted:'Paid leave deducted',
     overtime_gap:'Uncompensated overtime', overtime_rate_gap:'Overtime rate below benchmark',
-    overlap_penalty:'Overlapping attendance penalty', shift_disparity:'Shift-only pay difference'
+    overlap_penalty:'Overlapping attendance penalty', shift_disparity:'Shift difference in pay or approved leave'
   });
   function whole(value, low, high, field) {
     if (!Number.isInteger(value) || value < low || value > high)
@@ -121,7 +121,7 @@
       pairs.get(s.pairId).push(row);
       return row;
     });
-    let mismatchedPairs=0, maximumShiftGap=0, completePairs=0;
+    let mismatchedPairs=0, payDifferencePairs=0, leaveDifferencePairs=0, equalPayDifferentLeavePairs=0, maximumShiftGap=0, completePairs=0;
     for(const pair of pairs.values()){
       if(pair.length!==2 || pair[0].scenario.shift===pair[1].scenario.shift) continue;
       const A=pair[0],B=pair[1];
@@ -129,7 +129,12 @@
       if(fields.some(k=>A.scenario[k]!==B.scenario[k])) continue;
       completePairs++;
       const gap=Math.abs(A.proposed.net-B.proposed.net);
-      if(gap || A.proposed.approved!==B.proposed.approved){
+      const leaveGap=Math.abs(A.proposed.approved-B.proposed.approved);
+      if(gap)payDifferencePairs++;
+      if(leaveGap)leaveDifferencePairs++;
+      if(!gap&&leaveGap)equalPayDifferentLeavePairs++;
+      pair.forEach(r=>{r.matched={payGap:gap,approvedLeaveGapHours:leaveGap,peerId:r===A?B.scenario.id:A.scenario.id};});
+      if(gap || leaveGap){
         mismatchedPairs++; maximumShiftGap=Math.max(maximumShiftGap,gap);
         pair.forEach(r=>r.flags.push('shift_disparity'));
       }
@@ -144,7 +149,7 @@
       baselineTotal+=r.baseline.net; proposedTotal+=r.proposed.net;
       shortfall+=Math.max(0,-r.delta); if(r.delta<0)negativeCases++;
     });
-    return {rows,summary:{cases:rows.length,flagged,counts,segments,completePairs,mismatchedPairs,maximumShiftGap,baselineTotal,proposedTotal,delta:proposedTotal-baselineTotal,shortfall,negativeCases}};
+    return {rows,summary:{cases:rows.length,flagged,counts,segments,completePairs,mismatchedPairs,payDifferencePairs,leaveDifferencePairs,equalPayDifferentLeavePairs,maximumShiftGap,baselineTotal,proposedTotal,delta:proposedTotal-baselineTotal,shortfall,negativeCases}};
   }
   function riskRank(scenarios, proposed, baseline=BASELINE) {
     const current=audit(scenarios,proposed,baseline).summary;
@@ -167,8 +172,8 @@
     return '"'+s.replace(/"/g,'""')+'"';
   }
   function exportCSV(result) {
-    const cols=['id','pair_id','shift','department','tenure_days','accrued_hours','requested_hours','late_minutes','overlap_minutes','overtime_hours','hourly_rate_inr','baseline_net_inr','proposed_net_inr','delta_inr','approved_leave_hours','deduction_inr','overtime_pay_inr','flags'];
-    const rows=result.rows.map(r=>[r.scenario.id,r.scenario.pairId,r.scenario.shift,r.scenario.department,r.scenario.tenureDays,r.scenario.accruedHours,r.scenario.requestedHours,r.scenario.lateMinutes,r.scenario.overlapMinutes,r.scenario.overtimeHours,r.scenario.hourlyRate/100,r.baseline.net/100,r.proposed.net/100,r.delta/100,r.proposed.approved,(r.proposed.unpaidDeduction+r.proposed.paidLeaveDeduction+r.proposed.lateDeduction)/100,r.proposed.overtimePay/100,r.flags.map(f=>LABELS[f]).join('; ')]);
+    const cols=['id','pair_id','shift','department','tenure_days','accrued_hours','requested_hours','late_minutes','overlap_minutes','overtime_hours','hourly_rate_inr','baseline_net_inr','proposed_net_inr','delta_inr','approved_leave_hours','deduction_inr','overtime_pay_inr','matched_pay_gap_inr','matched_approved_leave_gap_hours','flags'];
+    const rows=result.rows.map(r=>[r.scenario.id,r.scenario.pairId,r.scenario.shift,r.scenario.department,r.scenario.tenureDays,r.scenario.accruedHours,r.scenario.requestedHours,r.scenario.lateMinutes,r.scenario.overlapMinutes,r.scenario.overtimeHours,r.scenario.hourlyRate/100,r.baseline.net/100,r.proposed.net/100,r.delta/100,r.proposed.approved,(r.proposed.unpaidDeduction+r.proposed.paidLeaveDeduction+r.proposed.lateDeduction)/100,r.proposed.overtimePay/100,r.matched?r.matched.payGap/100:'',r.matched?r.matched.approvedLeaveGapHours:'',r.flags.map(f=>LABELS[f]).join('; ')]);
     return [cols,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
   }
   return {BASELINE,FLAWED,RANGES,BOOLEAN_KEYS,LABELS,validatePolicy,generateScenarios,evaluate,audit,riskRank,exportCSV,csvCell};

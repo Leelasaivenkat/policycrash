@@ -2,7 +2,7 @@
   'use strict';
   const E=window.PolicyCrash;
   const $=id=>document.getElementById(id);
-  const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+  const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2});
   const fmt=n=>currency.format(n/100);
   const num=n=>n.toLocaleString('en-IN');
   const compact=n=>{let v=n/100;return Math.abs(v)>=10000000?'₹'+(v/10000000).toFixed(2)+'Cr':Math.abs(v)>=100000?'₹'+(v/100000).toFixed(2)+'L':fmt(n)};
@@ -26,7 +26,7 @@
       $('runMeta').textContent='Seed '+c.seed+' • '+num(c.pairCount)+' identical day/night pairs • benchmark v1.0';
       $('cases').textContent=num(s.cases);$('pairMeta').textContent=num(s.completePairs)+' complete matched pairs';
       $('flagged').textContent=num(s.flagged);$('flagRate').textContent=percent(s.flagged,s.cases)+' of stress-test cases';
-      $('shiftGap').textContent=num(s.mismatchedPairs);$('shiftMeta').textContent=percent(s.mismatchedPairs,s.completePairs)+' of pairs; max '+fmt(s.maximumShiftGap);
+      $('shiftGap').textContent=num(s.mismatchedPairs);$('shiftMeta').textContent=num(s.payDifferencePairs)+' pay • '+num(s.equalPayDifferentLeavePairs)+' equal-pay, unequal-leave pairs; max pay gap '+fmt(s.maximumShiftGap);
       $('shortfall').textContent=compact(s.shortfall);$('payMeta').textContent=num(s.negativeCases)+' lower-pay cases vs reference; not a forecast';
       const verdict=$('verdict');verdict.textContent=s.flagged?'REVIEW REQUIRED':'NO FLAGS IN THIS RUN';verdict.classList.toggle('safe',!s.flagged);
       renderBars(s);renderRepairs(E.riskRank(scenarios,activePolicy));renderTable(true);
@@ -69,7 +69,7 @@
       const box=element('div',name);box.append(element('b',value));grid.append(box);
     }
     area.append(grid,element('p','Pay trace: regular base '+fmt(p.basePay)+' − unpaid leave '+fmt(p.unpaidDeduction)+' − approved leave deduction '+fmt(p.paidLeaveDeduction)+' − late penalty '+fmt(p.lateDeduction)+' + overtime '+fmt(p.overtimePay)+' = '+fmt(p.net)+'.'));
-    if(peer)area.append(element('p','Matched scenario '+peer.scenario.id+' differs only in shift: '+fmt(peer.proposed.net)+' model pay. Absolute shift-only gap '+fmt(Math.abs(p.net-peer.proposed.net))+'.'));
+    if(peer && r.matched)area.append(element('p','Matched scenario '+peer.scenario.id+' differs only in shift: '+fmt(peer.proposed.net)+' modeled pay, '+peer.proposed.approved+'h approved leave. Absolute shift pay gap: '+fmt(r.matched.payGap)+'; approved leave gap: '+r.matched.approvedLeaveGapHours+'h.'),element('p',r.matched.payGap===0&&r.matched.approvedLeaveGapHours>0?'Equal modeled pay does not imply equal leave approval. This pair is flagged for leave, not for pay.':'Matched pair checks both pay and approved leave.'));
     const flags=element('div');
     if(!r.flags.length)flags.append(element('strong','No design-invariant flags for this case.'));
     else for(const f of r.flags)flags.append(element('span',E.LABELS[f],'tag'));
@@ -77,7 +77,8 @@
   }
   function renderTable(reselect=false){
     const filter=$('filter').value;
-    const filtered=current.rows.filter(r=>filter==='all'||(filter==='flagged'?r.flags.length>0:r.flags.includes(filter)))
+    const filtered=current.rows.filter(r=>filter==='all'||(filter==='flagged'?r.flags.length>0:filter==='leave_only'?r.matched?.payGap===0&&r.matched.approvedLeaveGapHours>0:r.flags.includes(filter)))
+      .filter(r=>!$('caseSearch').value.trim()||r.scenario.id.toLowerCase().includes($('caseSearch').value.trim().toLowerCase())||String(r.scenario.pairId) === $('caseSearch').value.trim())
       .sort((a,b)=>b.flags.length-a.flags.length||a.delta-b.delta||a.scenario.id.localeCompare(b.scenario.id));
     const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
     page=Math.max(0,Math.min(pages-1,page));
@@ -100,13 +101,15 @@
     const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   $('policy-form').addEventListener('submit',e=>{e.preventDefault();refresh();});
-  $('reset').addEventListener('click',()=>{setPolicy(E.FLAWED);refresh();});
-  $('repair').addEventListener('click',()=>{setPolicy(E.BASELINE);refresh();});
+  $('reset').addEventListener('click',()=>{setPolicy(E.FLAWED);$('caseSearch').value='';$('filter').value='flagged';refresh();});
+  $('repair').addEventListener('click',()=>{setPolicy(E.BASELINE);$('caseSearch').value='';$('filter').value='flagged';refresh();});
   $('filter').addEventListener('change',()=>{page=0;renderTable(true)});
+  $('caseSearch').addEventListener('input',()=>{page=0;renderTable(true)});
+  $('showExample').addEventListener('click',()=>{const p=E.FLAWED;setPolicy(p);$('pairCount').value='500';$('seed').value='20261226';$('filter').value='leave_only';$('caseSearch').value='57';refresh();$('trace').scrollIntoView({block:'nearest',behavior:'smooth'});});
   $('prev').addEventListener('click',()=>{page--;renderTable(true)});
   $('next').addEventListener('click',()=>{page++;renderTable(true)});
   $('download').addEventListener('click',()=>{if(current)download('policycrash-evidence.csv','text/csv;charset=utf-8',E.exportCSV(current));});
-  $('downloadReport').addEventListener('click',()=>{if(current)download('policycrash-report.json','application/json',JSON.stringify({version:1,simulation:config,policy:activePolicy,benchmark:E.BASELINE,summary:current.summary,repairs:E.riskRank(scenarios,activePolicy),note:'All data synthetic; stress test, not payroll or legal advice.'},null,2));});
+  $('downloadReport').addEventListener('click',()=>{if(current)download('policycrash-report.json','application/json',JSON.stringify({version:2,simulation:config,policy:activePolicy,benchmark:E.BASELINE,summary:current.summary,repairs:E.riskRank(scenarios,activePolicy),note:'All data synthetic; stress test, not payroll or legal advice.'},null,2));});
   $('exportPolicy').addEventListener('click',()=>{try{download('policycrash-policy.json','application/json',JSON.stringify(readPolicy(),null,2));}catch(e){$('error').textContent=e.message;}});
   $('importPolicy').addEventListener('change',async e=>{
     const f=e.target.files?.[0];if(!f)return;

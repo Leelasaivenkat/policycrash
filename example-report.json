@@ -1,0 +1,148 @@
+{
+  "seed": 20261226,
+  "pairCount": 500,
+  "proposed": {
+    "minTenureDays": 90,
+    "maxPaidLeaveHours": 16,
+    "maxOvertimeHours": 8,
+    "overtimeMultiplierPct": 100,
+    "dayGraceMinutes": 15,
+    "nightGraceMinutes": 0,
+    "latePenaltyMultiplierPct": 100,
+    "blockNightLeave": true,
+    "deductApprovedLeave": true,
+    "allowOverlapPenalty": true
+  },
+  "benchmark": {
+    "minTenureDays": 0,
+    "maxPaidLeaveHours": 80,
+    "maxOvertimeHours": 80,
+    "overtimeMultiplierPct": 150,
+    "dayGraceMinutes": 15,
+    "nightGraceMinutes": 15,
+    "latePenaltyMultiplierPct": 100,
+    "blockNightLeave": false,
+    "deductApprovedLeave": false,
+    "allowOverlapPenalty": false
+  },
+  "initial": {
+    "cases": 1000,
+    "flagged": 990,
+    "counts": {
+      "earned_leave_gap": 662,
+      "approved_leave_deducted": 190,
+      "overtime_gap": 436,
+      "overtime_rate_gap": 766,
+      "overlap_penalty": 395,
+      "shift_disparity": 854
+    },
+    "segments": {
+      "day": {
+        "count": 500,
+        "flagged": 495,
+        "delta": -457269583
+      },
+      "night": {
+        "count": 500,
+        "flagged": 495,
+        "delta": -461679333
+      }
+    },
+    "completePairs": 500,
+    "mismatchedPairs": 427,
+    "maximumShiftGap": 18750,
+    "baselineTotal": 8276565156,
+    "proposedTotal": 7357616240,
+    "delta": -918948916,
+    "shortfall": 918948916,
+    "negativeCases": 980
+  },
+  "repaired": {
+    "cases": 1000,
+    "flagged": 0,
+    "counts": {
+      "earned_leave_gap": 0,
+      "approved_leave_deducted": 0,
+      "overtime_gap": 0,
+      "overtime_rate_gap": 0,
+      "overlap_penalty": 0,
+      "shift_disparity": 0
+    },
+    "segments": {
+      "day": {
+        "count": 500,
+        "flagged": 0,
+        "delta": 0
+      },
+      "night": {
+        "count": 500,
+        "flagged": 0,
+        "delta": 0
+      }
+    },
+    "completePairs": 500,
+    "mismatchedPairs": 0,
+    "maximumShiftGap": 0,
+    "baselineTotal": 8276565156,
+    "proposedTotal": 8276565156,
+    "delta": 0,
+    "shortfall": 0,
+    "negativeCases": 0
+  },
+  "independentRepairs": [
+    {
+      "name": "Overtime cap & multiplier",
+      "patch": {
+        "maxOvertimeHours": 80,
+        "overtimeMultiplierPct": 150
+      },
+      "flaggedResolved": 38,
+      "issuesResolved": 1202,
+      "shortfallReduced": 367495000,
+      "pairsResolved": 0
+    },
+    {
+      "name": "Shift grace consistency",
+      "patch": {
+        "nightGraceMinutes": 15
+      },
+      "flaggedResolved": 20,
+      "issuesResolved": 561,
+      "shortfallReduced": 4409750,
+      "pairsResolved": 237
+    },
+    {
+      "name": "Duplicate penalty",
+      "patch": {
+        "allowOverlapPenalty": false
+      },
+      "flaggedResolved": 6,
+      "issuesResolved": 497,
+      "shortfallReduced": 3704249,
+      "pairsResolved": 51
+    },
+    {
+      "name": "Paid leave deduction",
+      "patch": {
+        "deductApprovedLeave": false
+      },
+      "flaggedResolved": 0,
+      "issuesResolved": 190,
+      "shortfallReduced": 98120000,
+      "pairsResolved": 0
+    },
+    {
+      "name": "Leave eligibility",
+      "patch": {
+        "minTenureDays": 0,
+        "maxPaidLeaveHours": 80,
+        "blockNightLeave": false
+      },
+      "flaggedResolved": 0,
+      "issuesResolved": 116,
+      "shortfallReduced": 0,
+      "pairsResolved": 34
+    }
+  ],
+  "note": "Synthetic stress cases, not representative or legal/payroll advice."
+}

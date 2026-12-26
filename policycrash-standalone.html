@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PolicyCrash: inspect the effect of employment policy rules before release using deterministic synthetic stress tests."><title>PolicyCrash | Decision safety laboratory</title>
+<style>
+:root{--ink:#182a35;--muted:#536974;--paper:#f5f7f6;--panel:#fff;--line:#d9e3e3;--teal:#087e7b;--tealDark:#075755;--dark:#112b39;--lime:#d8f991;--red:#b34532;--redbg:#fff0ec;--shadow:0 8px 30px #233a4410}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,.fileBtn{cursor:pointer;border:0;border-radius:7px;font-weight:700;line-height:1.3;transition:background .15s}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,.fileBtn:focus-within{outline:3px solid #76afdc;outline-offset:3px}button:hover:not(:disabled){filter:brightness(.96)}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px max(24px,calc((100vw - 1450px)/2));background:var(--dark);color:white}.brand{display:flex;gap:12px;align-items:center}.logo{background:var(--lime);color:var(--dark);font-weight:900;font-size:17px;letter-spacing:-1px;padding:10px 13px;border-radius:10px}.brand strong{font-size:24px;line-height:1.1;letter-spacing:-1px;display:block}.brand strong span{color:#b9e9d5}.brand small{font-size:9px;letter-spacing:2px;color:#a4bcbd}.status{display:flex;align-items:center;gap:8px;color:#c0d8d8;font-size:11px;letter-spacing:1px}.status i{width:9px;height:9px;border-radius:50%;background:#9ae58b}.status span{margin-left:11px;padding:5px 8px;background:#ffffff14;border-radius:5px}
+main{max-width:1450px;margin:auto;padding:28px 24px 45px}.hero{color:#f7fbf9;background:linear-gradient(125deg,#0e3341,#155759);border-radius:14px;display:grid;grid-template-columns:1.2fr .9fr;gap:40px;padding:34px 38px;box-shadow:var(--shadow);align-items:center;margin-bottom:25px}.hero h1{font-size:clamp(35px,4vw,62px);font-weight:760;line-height:1;letter-spacing:-2.3px;margin:8px 0 15px}.hero h1 em{color:var(--lime);font-style:normal}.hero p{color:#c5dddd;max-width:650px;margin-bottom:0}.eyebrow{letter-spacing:1.6px;font-size:10px;font-weight:800;color:var(--tealDark);margin:0 0 5px}.hero .eyebrow{color:#b5ded4}.diagram{display:flex;gap:8px;align-items:center}.diagram>div{flex:1;border:1px solid #ffffff35;border-radius:9px;padding:15px 10px;display:flex;gap:10px;align-items:center;min-height:76px;background:#ffffff07}.diagram b{display:grid;place-items:center;background:#d3f79b;color:#12333d;font-size:15px;min-width:28px;height:28px;border-radius:50%}.diagram span{font-weight:700;font-size:12px;line-height:1.25}.diagram i{font-style:normal;color:#bce0d2}.heroSide p{font-size:10px;letter-spacing:.25px;line-height:1.5}.heroBtns{display:flex;gap:10px;margin-top:19px;flex-wrap:wrap}.primary{background:var(--tealDark);color:white;padding:12px 15px;border:1px solid transparent}.hero .primary{background:var(--lime);color:var(--dark)}.secondary,.fileBtn{background:#fff;border:1px solid var(--line);color:var(--ink);padding:9px 12px;font-size:12px}.hero .secondary{color:white;border-color:#ffffff50;background:transparent}.workbench{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.controls{padding:20px}.sectionTitle h2,.resultsHeader h2{font-size:22px;letter-spacing:-.7px;line-height:1.2;margin:0 0 7px}.sectionTitle p:last-child,.resultsHeader p:last-child{color:var(--muted);font-size:12px;margin:0}.controls form{margin-top:12px}fieldset{border:0;padding:12px 0;margin:0;border-bottom:1px solid var(--line)}legend{font-weight:800;font-size:12px;letter-spacing:.2px;color:var(--dark);padding:13px 0 0}label{display:block;font-size:12px;font-weight:650;margin-bottom:11px}label>span{float:right;font-size:10px;font-weight:500;color:var(--muted)}input[type=number]{display:block;width:100%;min-width:0;margin-top:4px;border-radius:6px;border:1px solid #bccbcd;color:var(--ink);padding:7px 9px;font-weight:650;background:#f9fbfb}.toggle{display:flex;align-items:center;gap:8px;margin:8px 0;line-height:1.35}.toggle span{float:none;font-size:12px;font-weight:600;color:var(--ink)}input[type=checkbox]{accent-color:var(--tealDark);width:17px;height:17px;flex-shrink:0}.run{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:15px}.error{color:var(--red);font-size:12px;margin:5px 0}.downloads{display:grid;gap:8px}.fileBtn{display:block;position:relative;text-align:center;margin:0}.fileBtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.textBtn{padding:8px 2px;color:var(--tealDark);background:transparent;text-align:left;font-size:11px}.results{min-width:0;display:grid;gap:16px}.resultsHeader{display:flex;align-items:center;padding:20px;gap:10px;flex-wrap:wrap}.resultsHeader>div{flex:1;min-width:230px}.pill{display:inline-block;padding:5px 8px;font-size:10px;letter-spacing:.8px;font-weight:800;border-radius:99px;vertical-align:middle;background:var(--redbg);color:var(--red)}.pill.safe{background:#ecf7e2;color:#477322}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{padding:15px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;min-width:0}.metric>div{color:var(--muted);font-size:11px;font-weight:700;min-height:32px}.metric strong{font-size:clamp(20px,2.3vw,32px);letter-spacing:-1px;line-height:1;display:block;margin:3px 0 10px;overflow-wrap:anywhere}.metric:nth-child(n+2) strong{color:var(--red)}.metric small{font-size:10px;line-height:1.3;color:var(--muted);display:block}.chartPanel,.repairPanel,.evidencePanel,.note{padding:20px}.bars{display:grid;gap:9px;margin:18px 0}.barRow{display:grid;grid-template-columns:minmax(110px,185px) minmax(20px,1fr) 45px;align-items:center;gap:10px;font-size:12px;font-weight:650}.barTrack{height:13px;background:#edf2f1;border-radius:4px;overflow:hidden}.barFill{height:100%;background:linear-gradient(90deg,#d7a189,#b2422e);border-radius:4px}.barNum{text-align:right;font-variant-numeric:tabular-nums}.segments{display:grid;grid-template-columns:1fr 1fr;gap:10px}.segment{padding:11px;border-radius:8px;background:#f0f6f5;border:1px solid #d8e7e4;font-size:12px}.segment b{display:block;font-size:14px;margin-bottom:4px}.repairList{display:grid;gap:8px;margin-top:15px}.repairRow{display:grid;grid-template-columns:minmax(140px,1fr) auto auto;align-items:center;gap:10px;background:#f7faf9;border:1px solid #dce8e7;border-radius:8px;padding:11px}.repairRow strong{font-size:13px}.repairRow small{color:var(--muted);display:block;font-size:10px}.repairRow .gain{color:var(--tealDark);font-size:12px;font-weight:800;text-align:right}.trace{background:var(--dark);color:#dcecec;border-radius:10px;padding:17px;margin-top:16px}.trace h3{font-size:17px;color:white;margin:0 0 8px}.trace p{font-size:12px;margin:7px 0;color:#c8dada}.traceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.traceGrid>div{background:#ffffff10;border-radius:6px;padding:8px;font-size:10px;color:#bfd2d2}.traceGrid b{display:block;color:#f7fbfa;font-size:17px}.trace strong{color:#cff09a}.trace .tag{display:inline-block;background:#fdb39a25;color:#ffd4c4;font-size:11px;padding:3px 7px;margin:2px;border-radius:5px}.tableControls{display:flex;justify-content:space-between;align-items:center;margin-top:15px;gap:10px;font-size:12px;color:var(--muted)}.tableControls label{margin:0}select{background:white;border:1px solid var(--line);border-radius:5px;padding:5px;color:var(--ink)}.tableScroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px;white-space:nowrap}thead{text-align:left;background:#eff5f4}th,td{padding:9px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}td button{font-size:11px;color:var(--tealDark);background:#e6f2f1;padding:6px 9px}.negative{color:var(--red);font-weight:750}.pager{display:flex;justify-content:space-between;margin-top:10px}.note{background:#eaf2f0}.note h2{font-size:16px;margin:0 0 5px}.note p{font-size:12px;color:var(--muted);margin:0}footer{max-width:1450px;margin:0 auto;padding:12px 24px 25px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:1080px){.workbench{grid-template-columns:280px 1fr}.hero{gap:24px;padding:28px}.kpis{grid-template-columns:repeat(2,1fr)}.metric>div{min-height:0}.diagram span{font-size:11px}.diagram>div{padding:10px 7px;gap:5px}}@media(max-width:780px){main{padding:16px 12px}.hero{grid-template-columns:1fr;gap:20px;padding:25px}.workbench{grid-template-columns:1fr}.controls{padding:17px}.controls form{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.controls form>.run,.controls form>.error{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,1fr)}.metric strong{font-size:25px}.traceGrid{grid-template-columns:1fr 1fr}.repairRow{grid-template-columns:1fr auto}.repairRow button{grid-column:1/-1}.top{padding:15px}.status span{display:none}}@media(max-width:450px){.controls form{display:block}.hero h1{font-size:39px}.diagram{gap:4px}.diagram>div{display:block;padding:8px}.diagram span{display:block;margin-top:5px}.diagram b{width:28px}.barRow{grid-template-columns:120px 1fr 36px;gap:5px;font-size:10px}.segments{grid-template-columns:1fr}.chartPanel,.repairPanel,.evidencePanel,.note{padding:14px}.tableControls{align-items:flex-start;flex-direction:column}.resultsHeader{padding:14px}.status{font-size:9px}}
+
+</style></head>
+<body>
+<header class="top"><div class="brand"><div class="logo">PC</div><div><strong>policy<span>crash</span></strong><small>DECISION SAFETY LAB</small></div></div><div class="status"><i></i> LOCAL SIMULATION <span>v1.0</span></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">THE POLICY CRASH TEST / 01</p><h1>Break the rule.<br><em>Not the people.</em></h1><p>Stress-test policy changes before launch. Compare a proposed rulebook to a transparent benchmark across synthetic matched employee scenarios, inspect the evidence, and repair the rules.</p></div><div class="heroSide"><div class="diagram"><div><b>1</b><span>Define<br>policy</span></div><i>→</i><div><b>2</b><span>Simulate<br>scenarios</span></div><i>→</i><div><b>3</b><span>Inspect<br>impact</span></div></div><p>Fictional employees only • No network or signup • Not legal or payroll advice</p><div class="heroBtns"><button id="reset" class="secondary">Load flawed policy</button><button id="repair" class="primary">Apply benchmark repair ↗</button></div></div></section>
+<section class="workbench"><aside class="panel controls"><div class="sectionTitle"><p class="eyebrow">01 / CONTROL ROOM</p><h2>Proposed policy</h2><p>Adjust rule values, then run the same matched scenarios. The benchmark stays fixed.</p></div>
+<form id="policy-form"><fieldset><legend>Leave rules</legend>
+<label>Minimum tenure <span>days</span><input id="minTenureDays" type="number" min="0" max="365" step="1"></label>
+<label>Paid leave cap <span>hours</span><input id="maxPaidLeaveHours" type="number" min="0" max="80" step="1"></label>
+<label class="toggle"><input id="blockNightLeave" type="checkbox"><span>Block paid leave for night shift</span></label>
+<label class="toggle"><input id="deductApprovedLeave" type="checkbox"><span>Deduct approved paid leave</span></label></fieldset>
+<fieldset><legend>Overtime rules</legend>
+<label>Overtime paid cap <span>hours</span><input id="maxOvertimeHours" type="number" min="0" max="80" step="1"></label>
+<label>Overtime multiplier <span>% of base</span><input id="overtimeMultiplierPct" type="number" min="0" max="300" step="1"></label></fieldset>
+<fieldset><legend>Attendance rules</legend>
+<label>Day shift grace <span>minutes</span><input id="dayGraceMinutes" type="number" min="0" max="120" step="1"></label>
+<label>Night shift grace <span>minutes</span><input id="nightGraceMinutes" type="number" min="0" max="120" step="1"></label>
+<label>Late deduction multiplier <span>% of base</span><input id="latePenaltyMultiplierPct" type="number" min="0" max="300" step="1"></label>
+<label class="toggle"><input id="allowOverlapPenalty" type="checkbox"><span>Deduct late minutes also recorded as leave</span></label></fieldset>
+<fieldset><legend>Test design</legend><label>Matched pairs <span>2 cases per pair</span><input id="pairCount" type="number" min="1" max="5000" step="1" value="500"></label><label>Random seed <span>repeatable</span><input id="seed" type="number" min="0" max="4294967295" step="1" value="20261226"></label></fieldset>
+<button class="primary run" type="submit">Run policy stress test <span>▶</span></button><p id="error" role="alert" class="error"></p></form>
+<div class="downloads"><button id="exportPolicy" class="secondary">Export policy JSON</button><label class="fileBtn">Import JSON policy<input id="importPolicy" type="file" accept="application/json,.json"></label><button id="promptExport" class="textBtn">Export AI-assisted drafting prompt ↗</button></div>
+</aside>
+<div class="results">
+<div class="panel resultsHeader"><div><p class="eyebrow">02 / IMPACT REPORT</p><h2>Stress test results <span id="verdict" class="pill">—</span></h2><p id="runMeta">Preparing deterministic test set…</p></div><button id="download" class="secondary">Download evidence CSV ↓</button><button id="downloadReport" class="secondary">Report JSON ↓</button></div>
+<div class="kpis">
+<div class="metric"><div>Cases simulated</div><strong id="cases">—</strong><small id="pairMeta"></small></div>
+<div class="metric"><div>Flagged cases</div><strong id="flagged">—</strong><small id="flagRate"></small></div>
+<div class="metric"><div>Shift-only differences</div><strong id="shiftGap">—</strong><small id="shiftMeta"></small></div>
+<div class="metric"><div>Illustrative pay shortfall</div><strong id="shortfall">—</strong><small id="payMeta"></small></div>
+</div>
+<section class="panel chartPanel"><div class="sectionTitle"><p class="eyebrow">03 / FAILURE SIGNATURES</p><h2>Where does the rule break?</h2><p>A case may trigger more than one check. Counts are not a forecast of real workplace outcomes.</p></div><div id="issues" class="bars" aria-label="Policy issue counts"></div><div id="segments" class="segments"></div></section>
+<section class="panel repairPanel"><div class="sectionTitle"><p class="eyebrow">04 / COUNTERFACTUAL REPAIRS</p><h2>What changes if we fix one rule?</h2><p>Re-run each independent repair on the exact same scenarios. Effects overlap, so they must not be added together.</p></div><div id="repairs" class="repairList"></div></section>
+<section class="panel evidencePanel"><div class="sectionTitle"><p class="eyebrow">05 / INSPECTABLE EVIDENCE</p><h2>Open a counterexample</h2><p>Select a scenario to see its facts, deductions and matched shift comparison.</p></div><div id="trace" class="trace" aria-live="polite"></div><div class="tableControls"><label>Issue filter <select id="filter"><option value="flagged">Flagged cases</option><option value="all">All scenarios</option><option value="earned_leave_gap">Earned leave gap</option><option value="approved_leave_deducted">Paid leave deducted</option><option value="overtime_gap">Overtime gap</option><option value="overtime_rate_gap">Overtime rate gap</option><option value="overlap_penalty">Overlap penalty</option><option value="shift_disparity">Shift-only difference</option></select></label><span id="pageCount"></span></div><div class="tableScroll"><table><thead><tr><th>Scenario</th><th>Shift</th><th>Issue count</th><th>Pay delta</th><th>Inspect</th></tr></thead><tbody id="caseRows"></tbody></table></div><div class="pager"><button id="prev" class="secondary">← Previous</button><button id="next" class="secondary">Next →</button></div></section>
+<section class="panel note"><h2>Interpretation boundary</h2><p>This is a deterministic prototype, not an employment decision system. Synthetic stress cases deliberately concentrate unusual inputs and are not a representative workforce. Pair tests change only schedule group and measure differences against declared design invariants, not unlawful discrimination. The reference model is illustrative and must be reviewed against actual employment rules by qualified humans before any use. No actual salary, employee or personally identifying data is accepted or stored.</p></section>
+</div></section>
+</main>
+<footer>POLICYCRASH / DECISION SAFETY LAB <span>New AI-assisted portfolio prototype • Local, reproducible and inspectable</span></footer>
+<script>
+/* PolicyCrash - offline, deterministic policy simulation. All money uses paise. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PolicyCrash = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+  const BASELINE = Object.freeze({
+    minTenureDays: 0, maxPaidLeaveHours: 80, maxOvertimeHours: 80,
+    overtimeMultiplierPct: 150, dayGraceMinutes: 15, nightGraceMinutes: 15,
+    latePenaltyMultiplierPct: 100, blockNightLeave: false,
+    deductApprovedLeave: false, allowOverlapPenalty: false
+  });
+  const FLAWED = Object.freeze({
+    minTenureDays: 90, maxPaidLeaveHours: 16, maxOvertimeHours: 8,
+    overtimeMultiplierPct: 100, dayGraceMinutes: 15, nightGraceMinutes: 0,
+    latePenaltyMultiplierPct: 100, blockNightLeave: true,
+    deductApprovedLeave: true, allowOverlapPenalty: true
+  });
+  const RANGES = {
+    minTenureDays:[0,365], maxPaidLeaveHours:[0,80], maxOvertimeHours:[0,80],
+    overtimeMultiplierPct:[0,300], dayGraceMinutes:[0,120], nightGraceMinutes:[0,120],
+    latePenaltyMultiplierPct:[0,300]
+  };
+  const BOOLEAN_KEYS = ['blockNightLeave','deductApprovedLeave','allowOverlapPenalty'];
+  const GROUPS = ['day','night'];
+  const LABELS = Object.freeze({
+    earned_leave_gap:'Earned leave gap', approved_leave_deducted:'Paid leave deducted',
+    overtime_gap:'Uncompensated overtime', overtime_rate_gap:'Overtime rate below benchmark',
+    overlap_penalty:'Overlapping attendance penalty', shift_disparity:'Shift-only pay difference'
+  });
+  function whole(value, low, high, field) {
+    if (!Number.isInteger(value) || value < low || value > high)
+      throw new RangeError(field + ' must be an integer from ' + low + ' to ' + high);
+    return value;
+  }
+  function validatePolicy(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Policy must be an object');
+    const policy = {};
+    Object.keys(RANGES).forEach(k => { policy[k]=whole(input[k], ...RANGES[k], k); });
+    BOOLEAN_KEYS.forEach(k => { if(typeof input[k] !== 'boolean') throw new TypeError(k+' must be boolean'); policy[k]=input[k]; });
+    const known = Object.keys(RANGES).concat(BOOLEAN_KEYS);
+    if(Object.keys(input).some(k=>!known.includes(k))) throw new TypeError('Unexpected policy field');
+    return policy;
+  }
+  function rng(seed) {
+    let x = whole(seed, 0, 4294967295, 'seed') >>> 0;
+    return () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ x>>>15, 1|x);
+      t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
+  }
+  const pick = (r, values) => values[Math.floor(r()*values.length)];
+  // Every pair differs only by work shift; workload, entitlement, rate, and tenure are identical.
+  function generateScenarios(pairCount=500, seed=20261226) {
+    whole(pairCount,1,5000,'pairCount');
+    const r=rng(seed), out=[];
+    const anchors = [
+      {tenureDays:89, accruedHours:24, requestedHours:24, lateMinutes:20, overlapMinutes:10, overtimeHours:9, hourlyRate:45000, department:'Customer Ops'},
+      {tenureDays:90, accruedHours:8, requestedHours:8, lateMinutes:15, overlapMinutes:0, overtimeHours:8, hourlyRate:35000, department:'Finance'},
+      {tenureDays:365, accruedHours:32, requestedHours:32, lateMinutes:45, overlapMinutes:30, overtimeHours:20, hourlyRate:65000, department:'Engineering'},
+      {tenureDays:0, accruedHours:0, requestedHours:8, lateMinutes:10, overlapMinutes:10, overtimeHours:0, hourlyRate:25000, department:'People'}
+    ];
+    for(let i=0;i<pairCount;i++){
+      const a=anchors[i] || (() => {
+        const requestedHours=pick(r,[0,4,8,8,16,16,24,32,40]);
+        const lateMinutes=pick(r,[0,0,5,14,15,16,25,30,45,60]);
+        return {tenureDays:pick(r,[0,14,30,60,89,90,91,180,365,720]),
+          accruedHours:pick(r,[0,4,8,16,24,32,40,56]), requestedHours,
+          lateMinutes, overlapMinutes: requestedHours ? Math.min(lateMinutes,pick(r,[0,0,5,10,20,30])):0,
+          overtimeHours:pick(r,[0,0,4,7,8,9,12,16,24]),
+          hourlyRate:pick(r,[25000,35000,45000,55000,65000,75000]),
+          department:pick(r,['Customer Ops','Finance','Engineering','People','Sales'])};
+      })();
+      GROUPS.forEach(shift => out.push({id:'PC-'+String(i+1).padStart(4,'0')+'-'+shift[0].toUpperCase(),pairId:i+1,shift,...a}));
+    }
+    return out;
+  }
+  function validateScenario(s) {
+    if (!s || typeof s !== 'object' || !GROUPS.includes(s.shift)) throw new TypeError('Invalid scenario shift');
+    ['tenureDays','accruedHours','requestedHours','lateMinutes','overlapMinutes','overtimeHours','hourlyRate'].forEach(k=>whole(s[k],0,k==='hourlyRate'?1000000:k==='tenureDays'?36500:k==='lateMinutes'||k==='overlapMinutes'?4800:160,k));
+    if(!s.hourlyRate || s.overlapMinutes>s.lateMinutes || s.overlapMinutes>s.requestedHours*60) throw new RangeError('Scenario overlap or rate invalid');
+  }
+  const minuteCost=(minutes,hourlyRate,multiplier=100)=>Math.round(minutes*hourlyRate*multiplier/6000);
+  function evaluate(s, p, benchmark=BASELINE) {
+    validateScenario(s); p=validatePolicy(p); benchmark=validatePolicy(benchmark);
+    return evaluateValidated(s,p,benchmark);
+  }
+  function evaluateValidated(s,p,benchmark) {
+    const earned=Math.min(s.accruedHours,s.requestedHours);
+    const eligible=s.tenureDays>=p.minTenureDays && !(s.shift==='night' && p.blockNightLeave);
+    const approved=eligible?Math.min(earned,p.maxPaidLeaveHours):0;
+    const unpaid=s.requestedHours-approved;
+    const paidLeaveDeduction=p.deductApprovedLeave?approved*s.hourlyRate:0;
+    const grace=s.shift==='night'?p.nightGraceMinutes:p.dayGraceMinutes;
+    const beyondGrace=Math.max(0,s.lateMinutes-grace);
+    // Overlap scenario says minutes are recorded elsewhere in the same leave request.
+    const duplicateMinutes=Math.min(beyondGrace,s.overlapMinutes);
+    const penalizedMinutes=p.allowOverlapPenalty?beyondGrace:Math.max(0,beyondGrace-duplicateMinutes);
+    const lateDeduction=minuteCost(penalizedMinutes,s.hourlyRate,p.latePenaltyMultiplierPct);
+    const overtimePaid=Math.min(s.overtimeHours,p.maxOvertimeHours);
+    const overtimePay=minuteCost(overtimePaid*60,s.hourlyRate,p.overtimeMultiplierPct);
+    const basePay=160*s.hourlyRate;
+    const unpaidDeduction=unpaid*s.hourlyRate;
+    const net=basePay-unpaidDeduction-paidLeaveDeduction-lateDeduction+overtimePay;
+    const flags=[];
+    if(approved<earned) flags.push('earned_leave_gap');
+    if(paidLeaveDeduction>0) flags.push('approved_leave_deducted');
+    if(overtimePaid<s.overtimeHours) flags.push('overtime_gap');
+    if(overtimePaid>0 && p.overtimeMultiplierPct<benchmark.overtimeMultiplierPct) flags.push('overtime_rate_gap');
+    if(p.allowOverlapPenalty && duplicateMinutes>0 && lateDeduction>0) flags.push('overlap_penalty');
+    return {approved, earned, unpaid, overtimePaid, overtimePay, basePay, unpaidDeduction, paidLeaveDeduction, lateDeduction, penalizedMinutes, duplicateMinutes, net, flags};
+  }
+  function audit(scenarios, policy, benchmark=BASELINE) {
+    policy=validatePolicy(policy); benchmark=validatePolicy(benchmark);
+    const pairs=new Map();
+    const rows=scenarios.map(s=>{
+      validateScenario(s);
+      const baseline=evaluateValidated(s,benchmark,benchmark);
+      const proposed=evaluateValidated(s,policy,benchmark);
+      const row={scenario:s,baseline,proposed,delta:proposed.net-baseline.net,flags:[...proposed.flags]};
+      if(!pairs.has(s.pairId)) pairs.set(s.pairId,[]);
+      pairs.get(s.pairId).push(row);
+      return row;
+    });
+    let mismatchedPairs=0, maximumShiftGap=0, completePairs=0;
+    for(const pair of pairs.values()){
+      if(pair.length!==2 || pair[0].scenario.shift===pair[1].scenario.shift) continue;
+      const A=pair[0],B=pair[1];
+      const fields=['tenureDays','accruedHours','requestedHours','lateMinutes','overlapMinutes','overtimeHours','hourlyRate','department'];
+      if(fields.some(k=>A.scenario[k]!==B.scenario[k])) continue;
+      completePairs++;
+      const gap=Math.abs(A.proposed.net-B.proposed.net);
+      if(gap || A.proposed.approved!==B.proposed.approved){
+        mismatchedPairs++; maximumShiftGap=Math.max(maximumShiftGap,gap);
+        pair.forEach(r=>r.flags.push('shift_disparity'));
+      }
+    }
+    const counts=Object.fromEntries(Object.keys(LABELS).map(k=>[k,0]));
+    const segments=Object.fromEntries(GROUPS.map(k=>[k,{count:0,flagged:0,delta:0}]));
+    let flagged=0, baselineTotal=0, proposedTotal=0, shortfall=0, negativeCases=0;
+    rows.forEach(r=>{
+      const g=segments[r.scenario.shift]; g.count++; g.delta+=r.delta;
+      if(r.flags.length){ flagged++;g.flagged++; }
+      r.flags.forEach(f=>counts[f]++);
+      baselineTotal+=r.baseline.net; proposedTotal+=r.proposed.net;
+      shortfall+=Math.max(0,-r.delta); if(r.delta<0)negativeCases++;
+    });
+    return {rows,summary:{cases:rows.length,flagged,counts,segments,completePairs,mismatchedPairs,maximumShiftGap,baselineTotal,proposedTotal,delta:proposedTotal-baselineTotal,shortfall,negativeCases}};
+  }
+  function riskRank(scenarios, proposed, baseline=BASELINE) {
+    const current=audit(scenarios,proposed,baseline).summary;
+    const fixes=[
+      ['Leave eligibility', {minTenureDays:baseline.minTenureDays, maxPaidLeaveHours:baseline.maxPaidLeaveHours, blockNightLeave:baseline.blockNightLeave}],
+      ['Paid leave deduction', {deductApprovedLeave:baseline.deductApprovedLeave}],
+      ['Overtime cap & multiplier', {maxOvertimeHours:baseline.maxOvertimeHours,overtimeMultiplierPct:baseline.overtimeMultiplierPct}],
+      ['Shift grace consistency', {nightGraceMinutes:proposed.dayGraceMinutes}],
+      ['Duplicate penalty', {allowOverlapPenalty:baseline.allowOverlapPenalty}]
+    ];
+    return fixes.map(([name,patch])=>{
+      let result=audit(scenarios,{...proposed,...patch},baseline).summary;
+      return {name,patch,flaggedResolved:current.flagged-result.flagged,issuesResolved:Object.values(current.counts).reduce((a,b)=>a+b,0)-Object.values(result.counts).reduce((a,b)=>a+b,0),shortfallReduced:current.shortfall-result.shortfall,pairsResolved:current.mismatchedPairs-result.mismatchedPairs};
+    }).sort((a,b)=>b.issuesResolved-a.issuesResolved||b.shortfallReduced-a.shortfallReduced);
+  }
+  // Spreadsheet formula-injection mitigation, even if future scenarios contain arbitrary text.
+  function csvCell(value) {
+    let s=String(value??'');
+    if(typeof value === 'string' && /^[\s]*[=+\-@]/.test(s)) s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+  function exportCSV(result) {
+    const cols=['id','pair_id','shift','department','tenure_days','accrued_hours','requested_hours','late_minutes','overlap_minutes','overtime_hours','hourly_rate_inr','baseline_net_inr','proposed_net_inr','delta_inr','approved_leave_hours','deduction_inr','overtime_pay_inr','flags'];
+    const rows=result.rows.map(r=>[r.scenario.id,r.scenario.pairId,r.scenario.shift,r.scenario.department,r.scenario.tenureDays,r.scenario.accruedHours,r.scenario.requestedHours,r.scenario.lateMinutes,r.scenario.overlapMinutes,r.scenario.overtimeHours,r.scenario.hourlyRate/100,r.baseline.net/100,r.proposed.net/100,r.delta/100,r.proposed.approved,(r.proposed.unpaidDeduction+r.proposed.paidLeaveDeduction+r.proposed.lateDeduction)/100,r.proposed.overtimePay/100,r.flags.map(f=>LABELS[f]).join('; ')]);
+    return [cols,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  }
+  return {BASELINE,FLAWED,RANGES,BOOLEAN_KEYS,LABELS,validatePolicy,generateScenarios,evaluate,audit,riskRank,exportCSV,csvCell};
+});
+
+</script><script>
+(function () {
+  'use strict';
+  const E=window.PolicyCrash;
+  const $=id=>document.getElementById(id);
+  const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+  const fmt=n=>currency.format(n/100);
+  const num=n=>n.toLocaleString('en-IN');
+  const compact=n=>{let v=n/100;return Math.abs(v)>=10000000?'₹'+(v/10000000).toFixed(2)+'Cr':Math.abs(v)>=100000?'₹'+(v/100000).toFixed(2)+'L':fmt(n)};
+  const percent=(n,total)=>total?(n*100/total).toFixed(1)+'%':'0%';
+  let activePolicy, scenarios=[], current=null, page=0, selected=null, config=null;
+  const pageSize=12;
+  function element(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
+  function setPolicy(policy){Object.keys(E.RANGES).forEach(k=>{$(k).value=policy[k]});E.BOOLEAN_KEYS.forEach(k=>{$(k).checked=policy[k]});}
+  function readPolicy(){
+    const p={};Object.keys(E.RANGES).forEach(k=>{if(!$(k).value.trim())throw new Error('Please fill '+k);p[k]=Number($(k).value)});
+    E.BOOLEAN_KEYS.forEach(k=>{p[k]=$(k).checked});return E.validatePolicy(p);
+  }
+  function readConfig(){const count=$('pairCount').value,seed=$('seed').value;if(!count.trim()||!seed.trim())throw new Error('Enter pairs and seed.');return {pairCount:Number(count),seed:Number(seed)};}
+  function refresh(){
+    try{
+      $('error').textContent='';
+      const proposed=readPolicy(), c=readConfig();
+      const rows=E.generateScenarios(c.pairCount,c.seed), audited=E.audit(rows,proposed);
+      activePolicy=proposed; scenarios=rows; current=audited; config=c;page=0;selected=null;
+      const s=audited.summary;
+      $('runMeta').textContent='Seed '+c.seed+' • '+num(c.pairCount)+' identical day/night pairs • benchmark v1.0';
+      $('cases').textContent=num(s.cases);$('pairMeta').textContent=num(s.completePairs)+' complete matched pairs';
+      $('flagged').textContent=num(s.flagged);$('flagRate').textContent=percent(s.flagged,s.cases)+' of stress-test cases';
+      $('shiftGap').textContent=num(s.mismatchedPairs);$('shiftMeta').textContent=percent(s.mismatchedPairs,s.completePairs)+' of pairs; max '+fmt(s.maximumShiftGap);
+      $('shortfall').textContent=compact(s.shortfall);$('payMeta').textContent=num(s.negativeCases)+' lower-pay cases vs reference; not a forecast';
+      const verdict=$('verdict');verdict.textContent=s.flagged?'REVIEW REQUIRED':'NO FLAGS IN THIS RUN';verdict.classList.toggle('safe',!s.flagged);
+      renderBars(s);renderRepairs(E.riskRank(scenarios,activePolicy));renderTable(true);
+    }catch(err){$('error').textContent=err.message;}
+  }
+  function renderBars(s){
+    const area=$('issues');area.replaceChildren();
+    Object.entries(s.counts).sort((a,b)=>b[1]-a[1]).forEach(([key,val])=>{
+      const row=element('div',undefined,'barRow'), track=element('div',undefined,'barTrack'), fill=element('div',undefined,'barFill');
+      fill.style.width=(s.cases?val/s.cases*100:0)+'%';track.append(fill);
+      row.append(element('span',E.LABELS[key]),track,element('span',num(val),'barNum'));area.append(row);
+    });
+    $('segments').replaceChildren(...Object.entries(s.segments).map(([k,v])=>{
+      const box=element('div',undefined,'segment');
+      box.append(element('b',k==='day'?'Day shift':'Night shift'),
+        element('span',num(v.flagged)+' / '+num(v.count)+' flagged • total change '+fmt(v.delta)));
+      return box;
+    }));
+  }
+  function renderRepairs(items){
+    const area=$('repairs');area.replaceChildren();
+    for(const r of items){
+      const row=element('div',undefined,'repairRow'),label=element('div');
+      label.append(element('strong',r.name),element('small',num(r.flaggedResolved)+' fewer flagged cases • '+num(r.pairsResolved)+' fewer mismatched pairs'));
+      const gain=element('div',undefined,'gain');gain.append(element('div',num(r.issuesResolved)+' issue flags removed'),element('small',fmt(r.shortfallReduced)+' shortfall reduced'));
+      const button=element('button','Apply fix','secondary');button.type='button';button.disabled=!Object.entries(r.patch).some(([k,v])=>activePolicy[k]!==v);
+      button.addEventListener('click',()=>{setPolicy({...activePolicy,...r.patch});refresh();});
+      row.append(label,gain,button);area.append(row);
+    }
+  }
+  function renderTrace(r){
+    const area=$('trace');area.replaceChildren();
+    if(!r){area.append(element('h3','No case matches the filter.'),element('p','Select another filter to inspect example scenarios.'));return;}
+    const s=r.scenario,p=r.proposed,b=r.baseline;
+    const peer=current.rows.find(x=>x.scenario.pairId===s.pairId&&x.scenario.shift!==s.shift);
+    const header=element('h3',s.id+' · '+s.department+' / '+s.shift+' shift');area.append(header,
+      element('p','Inputs: '+num(s.tenureDays)+' days tenure • '+s.requestedHours+'h leave requested / '+s.accruedHours+'h accrued • '+s.lateMinutes+' min late ('+s.overlapMinutes+' overlapping) • '+s.overtimeHours+'h overtime • '+fmt(s.hourlyRate)+'/h.'));
+    const grid=element('div',undefined,'traceGrid');
+    for(const [name,value] of [['Baseline model pay',fmt(b.net)],['Proposed model pay',fmt(p.net)],['Difference',fmt(r.delta)],['Paid leave approved',p.approved+' / '+p.earned+'h'],['Overtime compensated',p.overtimePaid+' / '+s.overtimeHours+'h'],['Late penalty',fmt(p.lateDeduction)]]){
+      const box=element('div',name);box.append(element('b',value));grid.append(box);
+    }
+    area.append(grid,element('p','Pay trace: regular base '+fmt(p.basePay)+' − unpaid leave '+fmt(p.unpaidDeduction)+' − approved leave deduction '+fmt(p.paidLeaveDeduction)+' − late penalty '+fmt(p.lateDeduction)+' + overtime '+fmt(p.overtimePay)+' = '+fmt(p.net)+'.'));
+    if(peer)area.append(element('p','Matched scenario '+peer.scenario.id+' differs only in shift: '+fmt(peer.proposed.net)+' model pay. Absolute shift-only gap '+fmt(Math.abs(p.net-peer.proposed.net))+'.'));
+    const flags=element('div');
+    if(!r.flags.length)flags.append(element('strong','No design-invariant flags for this case.'));
+    else for(const f of r.flags)flags.append(element('span',E.LABELS[f],'tag'));
+    area.append(flags);
+  }
+  function renderTable(reselect=false){
+    const filter=$('filter').value;
+    const filtered=current.rows.filter(r=>filter==='all'||(filter==='flagged'?r.flags.length>0:r.flags.includes(filter)))
+      .sort((a,b)=>b.flags.length-a.flags.length||a.delta-b.delta||a.scenario.id.localeCompare(b.scenario.id));
+    const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+    page=Math.max(0,Math.min(pages-1,page));
+    const visible=filtered.slice(page*pageSize,(page+1)*pageSize);
+    if(reselect||!selected||!filtered.some(r=>r.scenario.id===selected.scenario.id))selected=visible[0]||null;
+    renderTrace(selected);
+    const tbody=$('caseRows');tbody.replaceChildren();
+    for(const r of visible){
+      const tr=element('tr');
+      tr.append(element('td',r.scenario.id),element('td',r.scenario.shift),element('td',num(r.flags.length)),element('td',fmt(r.delta),r.delta<0?'negative':''));
+      const action=element('td'),b=element('button','View evidence');b.type='button';b.addEventListener('click',()=>{selected=r;renderTrace(r);$('trace').scrollIntoView({block:'nearest',behavior:'smooth'});});
+      action.append(b);tr.append(action);tbody.append(tr);
+    }
+    if(!visible.length){const tr=element('tr'),td=element('td','No cases. Try All scenarios.');td.colSpan=5;tr.append(td);tbody.append(tr);}
+    $('pageCount').textContent=num(filtered.length)+' matches • Page '+(page+1)+'/'+pages;
+    $('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+  }
+  function download(name,type,data){
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('policy-form').addEventListener('submit',e=>{e.preventDefault();refresh();});
+  $('reset').addEventListener('click',()=>{setPolicy(E.FLAWED);refresh();});
+  $('repair').addEventListener('click',()=>{setPolicy(E.BASELINE);refresh();});
+  $('filter').addEventListener('change',()=>{page=0;renderTable(true)});
+  $('prev').addEventListener('click',()=>{page--;renderTable(true)});
+  $('next').addEventListener('click',()=>{page++;renderTable(true)});
+  $('download').addEventListener('click',()=>{if(current)download('policycrash-evidence.csv','text/csv;charset=utf-8',E.exportCSV(current));});
+  $('downloadReport').addEventListener('click',()=>{if(current)download('policycrash-report.json','application/json',JSON.stringify({version:1,simulation:config,policy:activePolicy,benchmark:E.BASELINE,summary:current.summary,repairs:E.riskRank(scenarios,activePolicy),note:'All data synthetic; stress test, not payroll or legal advice.'},null,2));});
+  $('exportPolicy').addEventListener('click',()=>{try{download('policycrash-policy.json','application/json',JSON.stringify(readPolicy(),null,2));}catch(e){$('error').textContent=e.message;}});
+  $('importPolicy').addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    try{if(f.size>16384)throw Error('Policy JSON must be under 16 KB.');const p=E.validatePolicy(JSON.parse(await f.text()));setPolicy(p);$('error').textContent='Imported rule values. Review the controls, then Run policy stress test.';}
+    catch(err){$('error').textContent='Policy import rejected: '+err.message;}finally{e.target.value='';}
+  });
+  $('promptExport').addEventListener('click',()=>{
+    let prompt='Convert a FICTIONAL HR policy text into valid PolicyCrash JSON using only the schema below. Do not invent missing rule values. Return a list of ambiguities separately; ask me to resolve each, then supply a JSON object only. This is a drafting aid, not legal advice; I will review every value before importing. Never request employee or personal data.\n\nFIELDS (integer ranges):\n'+Object.entries(E.RANGES).map(([k,r])=>k+': '+r.join('..')).join('\n')+'\nBOOLEAN FIELDS:\n'+E.BOOLEAN_KEYS.join('\n')+'\n\nEXAMPLE BASELINE:\n'+JSON.stringify(E.BASELINE,null,2)+'\n\nFICTIONAL POLICY TEXT: [insert here]\n';
+    download('policycrash-ai-drafting-prompt.txt','text/plain',prompt);
+  });
+  setPolicy(E.FLAWED);refresh();
+})();
+
+</script>
+</body></html>

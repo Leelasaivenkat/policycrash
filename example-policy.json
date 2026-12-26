@@ -1,0 +1,12 @@
+{
+  "minTenureDays": 90,
+  "maxPaidLeaveHours": 16,
+  "maxOvertimeHours": 8,
+  "overtimeMultiplierPct": 100,
+  "dayGraceMinutes": 15,
+  "nightGraceMinutes": 0,
+  "latePenaltyMultiplierPct": 100,
+  "blockNightLeave": true,
+  "deductApprovedLeave": true,
+  "allowOverlapPenalty": true
+}

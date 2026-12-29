@@ -1,5 +1,7 @@
 # PolicyCrash — HR Policy Simulator
 
+**Actual workflow video:** [Watch the captioned terminal walkthrough (MP4)](docs/project-walkthrough.mp4) — Actual policy simulation, pay versus leave-only differences and export. Recorded local interaction with synthetic data; no narration.
+
 ## Project overview
 
 ![Actual synthetic crash-test summary](preview.svg)
